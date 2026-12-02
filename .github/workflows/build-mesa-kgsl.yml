@@ -47,6 +47,7 @@ jobs:
               # jalur DRI/EGL sudah benar tanpa patch Meson.
               # WSI display butuh libdrm yang tidak ditautkan jalur kgsl; matikan.
               sed -i "s/^if system_has_kms_drm and not with_platform_android$/if false and not with_platform_android/" meson.build
+              sed -i "s/^if system_has_kms_drm and not with_platform_android$/if system_has_kms_drm and not with_platform_android and not with_freedreno_kgsl/" src/freedreno/vulkan/meson.build
               meson setup build --prefix=/opt/mesa-kgsl --libdir=lib \
                 -Dbuildtype=release -Dwerror=false \
                 -Dvulkan-drivers=freedreno \
