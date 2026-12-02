@@ -1,4 +1,4 @@
-name: Build Mesa Turnip kgsl (off-device)
+name: Build Mesa 23.0.4 kgsl (Turnip + freedreno + zink)
 
 on:
   workflow_dispatch:
@@ -20,7 +20,7 @@ jobs:
 
       - uses: docker/setup-qemu-action@v3
 
-      - name: Build Mesa 23.0.4 Turnip with kgsl
+      - name: Build Mesa 23.0.4 (kgsl + zink + EGL/GLES)
         run: |
           mkdir -p out
           docker run --rm --platform linux/arm64 \
@@ -36,7 +36,7 @@ jobs:
                 libx11-dev libx11-xcb-dev libxcb1-dev libxcb-dri2-0-dev libxcb-dri3-dev libxcb-present-dev \
                 libxcb-shm0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxcb-randr0-dev libxcb-render0-dev \
                 libxcb-sync-dev libxshmfence-dev libwayland-dev wayland-protocols libxkbcommon-dev \
-                ca-certificates curl
+                libglvnd-dev ca-certificates curl
 
               curl -fsSL -o /tmp/mesa.tar.gz \
                 https://gitlab.freedesktop.org/mesa/mesa/-/archive/mesa-23.0.4/mesa-mesa-23.0.4.tar.gz
@@ -46,24 +46,26 @@ jobs:
               meson setup build --prefix=/opt/mesa-kgsl --libdir=lib \
                 -Dbuildtype=release -Dwerror=false \
                 -Dvulkan-drivers=freedreno \
-                -Dgallium-drivers=[] \
+                -Dgallium-drivers=freedreno,zink \
                 -Dplatforms=x11,wayland \
                 -Ddri3=enabled \
-                -Dglx=disabled -Degl=disabled -Dgbm=disabled \
+                -Degl-native-platform=surfaceless \
+                -Dglx=disabled -Degl=enabled -Dgles2=enabled -Dgbm=disabled \
                 -Dfreedreno-kgsl=true
 
               ninja -C build
 
+              DESTDIR=/src/out/root ninja -C build install
               mkdir -p /src/out
-              find build/src/freedreno/vulkan -maxdepth 1 -type f \
-                -name 'libvulkan_freedreno.so*' -exec cp -a {} /src/out/ \;
-              cp build/src/freedreno/vulkan/freedreno_icd.*.json /src/out/
-              readelf -d build/src/freedreno/vulkan/libvulkan_freedreno.so \
-                | grep NEEDED > /src/out/NEEDED.txt || true
-              sha256sum /src/out/* > /src/out/SHA256SUMS.txt
+              tar -C /src/out/root -czf /src/out/mesa-kgsl-full.tar.gz opt/mesa-kgsl
+              find /src/out/root/opt/mesa-kgsl -type f | sed "s|/src/out/root||" > /src/out/FILES.txt
+              sha256sum /src/out/mesa-kgsl-full.tar.gz > /src/out/SHA256SUMS.txt
             '
 
       - uses: actions/upload-artifact@v4
         with:
           name: mesa-kgsl-aarch64
-          path: out/
+          path: |
+            out/mesa-kgsl-full.tar.gz
+            out/FILES.txt
+            out/SHA256SUMS.txt
