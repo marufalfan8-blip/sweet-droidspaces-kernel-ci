@@ -47,6 +47,7 @@ jobs:
                 -Dvulkan-drivers=freedreno \
                 -Dgallium-drivers=[] \
                 -Dplatforms=x11,wayland \
+                -Ddri3=enabled \
                 -Dglx=disabled -Degl=disabled -Dgbm=disabled \
                 -Dfreedreno-kgsl=true
 
