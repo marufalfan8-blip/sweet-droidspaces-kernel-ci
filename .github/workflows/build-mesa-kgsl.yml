@@ -33,6 +33,8 @@ jobs:
               apt-get install -y --no-install-recommends \
                 build-essential meson ninja-build python3-mako python3-setuptools python3-distutils \
                 bison flex pkg-config libdrm-dev libexpat1-dev zlib1g-dev libzstd-dev \
+                libx11-dev libx11-xcb-dev libxcb1-dev libxcb-dri3-dev libxcb-present-dev \
+                libxcb-sync-dev libxshmfence-dev libwayland-dev wayland-protocols libxkbcommon-dev \
                 ca-certificates curl
 
               curl -fsSL -o /tmp/mesa.tar.gz \
@@ -44,7 +46,7 @@ jobs:
                 -Dbuildtype=release -Dwerror=false \
                 -Dvulkan-drivers=freedreno \
                 -Dgallium-drivers=[] \
-                -Dplatforms=[] \
+                -Dplatforms=x11,wayland \
                 -Dglx=disabled -Degl=disabled -Dgbm=disabled \
                 -Dfreedreno-kgsl=true
 
