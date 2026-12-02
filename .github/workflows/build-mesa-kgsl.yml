@@ -51,7 +51,7 @@ jobs:
                 -Dbuildtype=release -Dwerror=false \
                 -Dvulkan-drivers=freedreno \
                 -Dgallium-drivers=freedreno,zink \
-                -Dplatforms=x11,wayland \
+                -Dplatforms=x11 \
                 -Ddri3=enabled \
                 -Degl-native-platform=surfaceless \
                 -Dglx=disabled -Degl=enabled -Dgles2=enabled -Dgbm=disabled \
