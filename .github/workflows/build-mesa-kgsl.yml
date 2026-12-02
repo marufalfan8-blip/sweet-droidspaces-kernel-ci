@@ -51,7 +51,8 @@ jobs:
               ninja -C build
 
               mkdir -p /src/out
-              cp -a build/src/freedreno/vulkan/libvulkan_freedreno.so* /src/out/
+              find build/src/freedreno/vulkan -maxdepth 1 -type f \
+                -name 'libvulkan_freedreno.so*' -exec cp -a {} /src/out/ \;
               cp build/src/freedreno/vulkan/freedreno_icd.*.json /src/out/
               readelf -d build/src/freedreno/vulkan/libvulkan_freedreno.so \
                 | grep NEEDED > /src/out/NEEDED.txt || true
