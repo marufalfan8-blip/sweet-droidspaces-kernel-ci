@@ -1,4 +1,4 @@
-name: Build Mesa 23.0.4 kgsl (Turnip + freedreno + zink)
+name: Build Mesa 22.0.5 kgsl (Turnip + zink + EGL/GLES)
 
 on:
   workflow_dispatch:
@@ -20,7 +20,7 @@ jobs:
 
       - uses: docker/setup-qemu-action@v3
 
-      - name: Build Mesa 23.0.4 (kgsl + zink + EGL/GLES)
+      - name: Build Mesa 22.0.5 (kgsl + zink + EGL/GLES)
         run: |
           mkdir -p out
           docker run --rm --platform linux/arm64 \
@@ -39,15 +39,12 @@ jobs:
                 libglvnd-dev ca-certificates curl
 
               curl -fsSL -o /tmp/mesa.tar.gz \
-                https://gitlab.freedesktop.org/mesa/mesa/-/archive/mesa-23.0.4/mesa-mesa-23.0.4.tar.gz
+                https://gitlab.freedesktop.org/mesa/mesa/-/archive/mesa-22.0.5/mesa-mesa-22.0.5.tar.gz
               tar -xzf /tmp/mesa.tar.gz -C /tmp
-              cd /tmp/mesa-mesa-23.0.4
+              cd /tmp/mesa-mesa-22.0.5
 
-              # Mesa 23 mematikan system_has_kms_drm saat kgsl aktif, sehingga EGL
-              # menganggap tidak ada DRI. Izinkan with_dri dan platform drm untuk kgsl.
-              sed -i "s/if with_gallium and system_has_kms_drm/if with_gallium and (system_has_kms_drm or with_freedreno_kgsl)/" meson.build
-              sed -i "s/^elif system_has_kms_drm$/elif system_has_kms_drm or with_freedreno_kgsl/" meson.build
-
+              # Mesa 22.0 tidak mematikan system_has_kms_drm untuk kgsl, jadi
+              # jalur DRI/EGL sudah benar tanpa patch Meson.
               meson setup build --prefix=/opt/mesa-kgsl --libdir=lib \
                 -Dbuildtype=release -Dwerror=false \
                 -Dvulkan-drivers=freedreno \
