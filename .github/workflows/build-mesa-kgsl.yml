@@ -45,6 +45,8 @@ jobs:
 
               # Mesa 22.0 tidak mematikan system_has_kms_drm untuk kgsl, jadi
               # jalur DRI/EGL sudah benar tanpa patch Meson.
+              # WSI display butuh libdrm yang tidak ditautkan jalur kgsl; matikan.
+              sed -i "s/^if system_has_kms_drm and not with_platform_android$/if false and not with_platform_android/" meson.build
               meson setup build --prefix=/opt/mesa-kgsl --libdir=lib \
                 -Dbuildtype=release -Dwerror=false \
                 -Dvulkan-drivers=freedreno \
