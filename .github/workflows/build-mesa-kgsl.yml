@@ -1,0 +1,64 @@
+name: Build Mesa Turnip kgsl (off-device)
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "arm64 = native (repo publik, cepat); x86_64 = QEMU fallback (lebih lambat)"
+        type: choice
+        default: ubuntu-24.04-arm
+        options:
+          - ubuntu-24.04-arm
+          - ubuntu-24.04
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-qemu-action@v3
+
+      - name: Build Mesa 23.0.4 Turnip with kgsl
+        run: |
+          mkdir -p out
+          docker run --rm --platform linux/arm64 \
+            -v "$PWD:/src" -w /src \
+            arm64v8/ubuntu:22.04 \
+            bash -lc '
+              set -euo pipefail
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update
+              apt-get install -y --no-install-recommends \
+                build-essential meson ninja-build python3-mako python3-setuptools python3-distutils \
+                bison flex pkg-config libdrm-dev libexpat1-dev zlib1g-dev libzstd-dev \
+                ca-certificates curl
+
+              curl -fsSL -o /tmp/mesa.tar.gz \
+                https://gitlab.freedesktop.org/mesa/mesa/-/archive/mesa-23.0.4/mesa-mesa-23.0.4.tar.gz
+              tar -xzf /tmp/mesa.tar.gz -C /tmp
+              cd /tmp/mesa-mesa-23.0.4
+
+              meson setup build --prefix=/opt/mesa-kgsl --libdir=lib \
+                -Dbuildtype=release -Dwerror=false \
+                -Dvulkan-drivers=freedreno \
+                -Dgallium-drivers=[] \
+                -Dplatforms=[] \
+                -Dglx=disabled -Degl=disabled -Dgbm=disabled \
+                -Dfreedreno-kgsl=true
+
+              ninja -C build
+
+              mkdir -p /src/out
+              cp -a build/src/freedreno/vulkan/libvulkan_freedreno.so* /src/out/
+              cp build/src/freedreno/vulkan/freedreno_icd.*.json /src/out/
+              readelf -d build/src/freedreno/vulkan/libvulkan_freedreno.so \
+                | grep NEEDED > /src/out/NEEDED.txt || true
+              sha256sum /src/out/* > /src/out/SHA256SUMS.txt
+            '
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mesa-kgsl-aarch64
+          path: out/
