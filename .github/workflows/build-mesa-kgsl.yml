@@ -44,8 +44,9 @@ jobs:
               cd /tmp/mesa-mesa-23.0.4
 
               # Mesa 23 mematikan system_has_kms_drm saat kgsl aktif, sehingga EGL
-              # menganggap tidak ada DRI. Izinkan with_dri untuk jalur kgsl.
+              # menganggap tidak ada DRI. Izinkan with_dri dan platform drm untuk kgsl.
               sed -i "s/if with_gallium and system_has_kms_drm/if with_gallium and (system_has_kms_drm or with_freedreno_kgsl)/" meson.build
+              sed -i "s/^elif system_has_kms_drm$/elif system_has_kms_drm or with_freedreno_kgsl/" meson.build
 
               meson setup build --prefix=/opt/mesa-kgsl --libdir=lib \
                 -Dbuildtype=release -Dwerror=false \
@@ -54,6 +55,7 @@ jobs:
                 -Dplatforms=x11 \
                 -Ddri3=enabled \
                 -Degl-native-platform=surfaceless \
+                -Dglvnd=false \
                 -Dglx=disabled -Degl=enabled -Dgles2=enabled -Dgbm=disabled \
                 -Dfreedreno-kgsl=true
 
