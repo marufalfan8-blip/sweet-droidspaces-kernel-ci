@@ -36,7 +36,7 @@ jobs:
                 libx11-dev libx11-xcb-dev libxcb1-dev libxcb-dri2-0-dev libxcb-dri3-dev libxcb-present-dev \
                 libxcb-shm0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxcb-randr0-dev libxcb-render0-dev \
                 libxcb-sync-dev libxshmfence-dev libwayland-dev wayland-protocols libxkbcommon-dev \
-                libglvnd-dev ca-certificates curl
+                libglvnd-dev libvulkan-dev ca-certificates curl
 
               curl -fsSL -o /tmp/mesa.tar.gz \
                 https://gitlab.freedesktop.org/mesa/mesa/-/archive/mesa-22.0.5/mesa-mesa-22.0.5.tar.gz
